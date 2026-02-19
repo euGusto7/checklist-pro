@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String      @id @default(cuid())
+  username      String      @unique
+  password      String
+  role          String      @default("USER")
+  checklists    Checklist[]
+  createdAt     DateTime    @default(now())
+  templates     Template[]
+  conferidos    Checklist[] @relation("ChecklistConferido")
+  atualizadoPor Checklist[] @relation("Atualizador")
+}
+
+model Template {
+  id         String         @id @default(cuid())
+  name       String
+  steps      TemplateStep[]
+  createdAt  DateTime       @default(now())
+  authorId   String?
+  author     User?          @relation(fields: [authorId], references: [id])
+  checklists Checklist[]
+}
+
+model TemplateStep {
+  id         String   @id @default(cuid())
+  text       String
+  order      Int      @map("order")
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id])
+}
+
+model Checklist {
+  id              String          @id @default(cuid())
+  equipamento     String?
+  etiqueta        String?
+  patrimonio      String?
+  setor           String?
+  status          String          @default("PENDENTE")
+  createdAt       DateTime        @default(now())
+  userId          String?
+  user            User?           @relation(fields: [userId], references: [id])
+  templateId      String?
+  template        Template?       @relation(fields: [templateId], references: [id])
+  atualizadoPorId String?
+  atualizadoPor   User?           @relation("Atualizador", fields: [atualizadoPorId], references: [id])
+  conferidoPorId  String?
+  conferidoPor    User?           @relation("ChecklistConferido", fields: [conferidoPorId], references: [id])
+  conferidoEm     DateTime?
+  steps           ChecklistStep[]
+}
+
+model ChecklistStep {
+  id          String    @id @default(cuid())
+  text        String
+  done        Boolean   @default(false)
+  order       Int       @map("order")
+  checklistId String
+  checklist   Checklist @relation(fields: [checklistId], references: [id])
+}

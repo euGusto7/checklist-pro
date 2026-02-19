@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { background: linear-gradient(180deg, #fff7f2, #fffaf8); }
+.strike { text-decoration: line-through; opacity: 0.6; }
